@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#c8102e">
+<title>Coca Wrapped 2027</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f3ef;color:#242020;font-family:Arial,sans-serif}
+header{background:#c8102e;color:white;padding:27px 20px 32px;border-radius:0 0 27px 27px}
+header small{letter-spacing:3px;font-weight:bold}
+header h1{font-size:32px;margin:12px 0 5px}
+header p{margin:0;opacity:.9}
+main{max-width:600px;margin:auto;padding:20px}
+.card{background:white;border-radius:19px;padding:20px;margin-bottom:17px;box-shadow:0 3px 14px #0000000c}
+h2{font-size:19px;margin:0 0 15px}
+.total{font-size:43px;font-weight:bold;color:#c8102e;margin:5px 0}
+.muted{color:#777;font-size:13px}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:0;border-radius:12px;padding:14px;background:#c8102e;color:white;font-size:15px;font-weight:bold;cursor:pointer}
+button.secondary{background:#f1e8e7;color:#a30d26}
+button.delete{background:#eee;color:#a00;padding:8px;font-size:12px}
+input,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:8px 0 15px;font-size:15px;background:white}
+label{font-size:13px;font-weight:bold}
+.entry{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:13px 0;gap:10px}
+.entry:last-child{border:0}
+.entry strong{display:block}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#fff5f4;border-radius:13px;padding:15px}
+.stat b{font-size:25px;color:#c8102e;display:block;margin-top:7px}
+.month{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee;font-size:14px}
+footer{text-align:center;color:#888;padding:20px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<small>EDICIÓN ESPECIAL · 2027</small>
+<h1>COCA WRAPPED ❤️</h1>
+<p>Un año de registros, a tu manera.</p>
+</header>
+
+<main>
+<section class="card">
+<p class="muted">MIS REGISTROS DEL AÑO</p>
+<div class="total" id="total">0</div>
+<p class="muted">Unidades registradas en 2027</p>
+</section>
+
+<section class="card">
+<h2>🥤 Nuevo registro</h2>
+<label>¿Qué tipo de envase?</label>
+<div class="buttons">
+<button onclick="registrar('Lata')">🥫 Lata</button>
+<button onclick="registrar('Botella')">🍾 Botella</button>
+</div>
+<label for="cantidad">Cantidad de unidades</label>
+<input id="cantidad" type="number" min="1" max="99" value="1">
+<label for="fecha">Fecha</label>
+<input id="fecha" type="date" value="2027-01-01">
+<p class="muted">Elegí el envase y guardá tu registro.</p>
+</section>
+
+<section class="card">
+<h2>📊 Mis estadísticas</h2>
+<div class="stats">
+<div class="stat">🥫 Latas<b id="latas">0</b></div>
+<div class="stat">🍾 Botellas<b id="botellas">0</b></div>
+</div>
+</section>
+
+<section class="card">
+<h2>📅 Mi año mes a mes</h2>
+<div id="meses"></div>
+</section>
+
+<section class="card">
+<h2>📝 Mi historial</h2>
+<div id="historial"><p class="muted">Todavía no hay registros.</p></div>
+</section>
+
+<footer>COCA WRAPPED 2027 · MI AÑO EN REGISTROS ❤️</footer>
+</main>
+
+<script>
+let registros=JSON.parse(localStorage.getItem('coca2027')||'[]');
+
+function guardar(){
+ localStorage.setItem('coca2027',JSON.stringify(registros));
+ mostrar();
+}
+
+function registrar(tipo){
+ const cantidad=parseInt(document.getElementById('cantidad').value);
+ const fecha=document.getElementById('fecha').value;
+ if(!Number.isInteger(cantidad)||cantidad<1||cantidad>99){
+  alert('Ingresá una cantidad válida.');
+  return;
+ }
+ if(!fecha||!fecha.startsWith('2027')){
+  alert('Elegí una fecha del año 2027.');
+  return;
+ }
+ registros.push({id:Date.now()+Math.random(),tipo,cantidad,fecha});
+ guardar();
+ alert('¡Registro guardado!');
+}
+
+function borrar(id){
+ if(confirm('¿Querés eliminar este registro?')){
+  registros=registros.filter(r=>r.id!==id);
+  guardar();
+ }
+}
+
+function mostrar(){
+ const total=registros.reduce((s,r)=>s+r.cantidad,0);
+ const latas=registros.filter(r=>r.tipo==='Lata').reduce((s,r)=>s+r.cantidad,0);
+ const botellas=registros.filter(r=>r.tipo==='Botella').reduce((s,r)=>s+r.cantidad,0);
+ document.getElementById('total').textContent=total;
+ document.getElementById('latas').textContent=latas;
+ document.getElementById('botellas').textContent=botellas;
+
+ const nombres=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+ document.getElementById('meses').innerHTML=nombres.map((m,i)=>{
+  let n=registros.filter(r=>Number(r.fecha.slice(5,7))===i+1).reduce((s,r)=>s+r.cantidad,0);
+  return `<div class="month"><span>${m}</span><strong>${n} unidades</strong></div>`;
+ }).join('');
+
+ const ordenados=[...registros].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+ document.getElementById('historial').innerHTML=ordenados.length?ordenados.map(r=>`
+ <div class="entry">
+ <div><strong>${r.tipo==='Lata'?'🥫':'🍾'} ${r.tipo} · ${r.cantidad} unidad(es)</strong>
+ <span class="muted">${r.fecha.split('-').reverse().join('/')}</span></div>
+ <button class="delete" onclick="borrar(${r.id})">Eliminar</button>
+ </div>`).join(''):'<p class="muted">Todavía no hay registros.</p>';
+}
+
+mostrar();
+</script>
+</body>
+</html>
